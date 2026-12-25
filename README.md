@@ -56,3 +56,14 @@ transport and service prices; days in hospital and in India; recovery times; tre
 - Verify JCI on the official JCI site and get hospitals' and doctors' permission to list them.
 - Medical reports are stored in `instance/uploads` on the server. Use private cloud storage with encryption
   for real patient data, and take legal advice (India's Digital Personal Data Protection Act).
+## Deploy to Vercel
+1. Push the project to GitHub.
+2. Import the repository in Vercel and select the Flask project root.
+3. Create a Supabase project and add these Vercel environment variables:
+   - `DATABASE_URL`: the Supabase PostgreSQL connection string
+   - `SECRET_KEY`: a long random secret
+   - `COOKIE_SECURE=1`
+4. Deploy the project. Vercel uses `api/index.py` and `vercel.json` to route requests to the Flask app.
+
+Do not rely on SQLite for Vercel production data: serverless filesystem storage is temporary. Use Supabase/PostgreSQL for
+persistent accounts, bookings, reviews, and uploads.

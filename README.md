@@ -65,5 +65,6 @@ transport and service prices; days in hospital and in India; recovery times; tre
    - `COOKIE_SECURE=1`
 4. Deploy the project. Vercel uses `api/index.py` and `vercel.json` to route requests to the Flask app.
 
-Do not rely on SQLite for Vercel production data: serverless filesystem storage is temporary. Use Supabase/PostgreSQL for
-persistent accounts, bookings, reviews, and uploads.
+Do not rely on SQLite or local uploads for Vercel production data: serverless filesystem storage is temporary. Use
+Supabase/PostgreSQL for persistent accounts, bookings, and reviews. Uploaded medical documents need private cloud storage
+before collecting real patient data.

@@ -33,7 +33,8 @@ def _secret_key(instance):
 
 
 def create_app(config=None):
-    app = Flask(__name__)
+    instance_path = str(Path("/tmp/medyatra")) if os.getenv("VERCEL") else None
+    app = Flask(__name__, instance_path=instance_path)
     Path(app.instance_path).mkdir(exist_ok=True)
     app.config.update(SQLITE_PATH=str(Path(app.instance_path) / "medyatra.db"), DATABASE_URL=os.getenv("DATABASE_URL", ""),
                       UPLOAD_DIR=str(Path(app.instance_path) / "uploads"), MAX_CONTENT_LENGTH=8 * 1024 * 1024,

@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Build your package{% endblock %}
+{% block content %}<div class="wrap section"><h1>Build your medical travel package</h1><p class="lead">Your estimate updates as you choose. Nothing is charged.</p>
+<form id="builder" method="post" action="{{ url_for('book') }}" class="builder" data-signed-in="{{ '1' if g.user }}">
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<div>
+<fieldset><legend>1. Treatment and city</legend>
+<label>Treatment <select name="treatment" required><option value="">Choose a treatment</option>{% for t in treatments %}<option value="{{ t.id }}" data-dept="{{ t.department }}" data-stay="{{ t.stay_days }}" {{ 'selected' if a.treatment==t.id|string }}>{{ t.name }}</option>{% endfor %}</select></label>
+<label>Preferred city <select name="city"><option value="">Any city</option>{% for c in cities %}<option value="{{ c.slug }}" {{ 'selected' if a.city==c.slug }}>{{ c.name }}</option>{% endfor %}</select></label></fieldset>
+<fieldset><legend>2. Hospital and doctor</legend>
+<label>Hospital <select name="hospital" required><option value="">Choose a hospital</option>{% for h in hospitals %}<option value="{{ h.id }}" data-city="{{ h.city_slug }}" data-depts="{{ h.departments }}" {{ 'selected' if a.hospital==h.id|string }}>{{ h.name }} ({{ h.city }})</option>{% endfor %}</select></label>
+<label>Doctor (optional) <select name="doctor"><option value="">Coordinator recommends</option>{% for d in doctors %}<option value="{{ d.id }}" data-hospital="{{ d.hospital_id }}" data-dept="{{ d.department }}" {{ 'selected' if a.doctor==d.id|string }}>{{ d.name }}</option>{% endfor %}</select></label>
+<p class="small"><a href="{{ url_for('compare') }}" target="_blank" id="cmp-link">Compare hospitals</a> · <a href="{{ url_for('doctors') }}" target="_blank">Explore doctors</a></p></fieldset>
+<fieldset><legend>3. Travel</legend>
+<label>Flying from <select name="country"><option value="">No flights / not sure</option>{% for o in options if o.category=='flight' %}<option value="{{ o.code }}" {{ 'selected' if a.country==o.code }}>{{ o.name }}</option>{% endfor %}</select></label>
+<label>Arrival date <input type="date" name="travel_date" value="{{ a.travel_date }}"></label>
+<label>Days in India <input type="number" name="stay_days" min="1" max="365" value="{{ a.stay_days or (e.stay_days if e else '') }}"></label>
+<label>Accompanying people <select name="companions">{% for n in range(5) %}<option {{ 'selected' if a.companions==n|string }}>{{ n }}</option>{% endfor %}</select></label>
+<p class="small">Check live fares on <a href="https://www.google.com/travel/flights" target="_blank" rel="noopener">Google Flights</a>.</p></fieldset>
+<fieldset><legend>4. Accommodation</legend><div class="choices">
+<label><input type="radio" name="hotel" value="" {{ 'checked' if not a.hotel }}> I will arrange it</label>
+{% for o in options if o.category=='hotel' %}<label><input type="radio" name="hotel" value="{{ o.code }}" {{ 'checked' if a.hotel==o.code }}> {{ o.name }} <b>{{ o.price|usd }}/night</b></label>{% endfor %}</div></fieldset>
+{% for cat, heading in [('transport','5. Transport'),('service','6. Care and support services'),('sightseeing','7. Recovery and sightseeing (optional)')] %}
+<fieldset><legend>{{ heading }}</legend><div class="choices">{% for o in options if o.category==cat %}
+<label><input type="checkbox" name="extra" value="{{ o.id }}" {{ 'checked' if o.id|string in a.getlist('extra') or (not a.getlist('extra') and o.code in ['diagnostics','pickup','coordinator']) }}> {{ o.name }} <b>{{ o.price|usd if o.price else 'Free' }}{{ ' / day' if o.unit=='per_day' else ' / person' if o.unit=='per_person' else ' / person / day' if o.unit=='per_person_day' }}</b></label>{% endfor %}</div>
+{% if cat=='sightseeing' %}<p class="small">Places to visit: {% for c in cities %}<span data-sights="{{ c.slug }}" {{ 'hidden' if a.city!=c.slug }}>{{ c.sights|pipes|join(', ') }}</span>{% endfor %}<span data-sights="" {{ 'hidden' if a.city }}>choose a city to see ideas.</span></p>{% endif %}</fieldset>{% endfor %}
+<fieldset><legend>8. Medical opinion request</legend><label>Condition, diet, language or mobility needs <textarea name="notes" rows="4">{{ a.notes }}</textarea></label>
+<p class="small">After submitting, upload reports from your dashboard so the hospital can give an opinion and written estimate.</p></fieldset>
+<button class="btn accent big">{{ 'Submit request' if g.user else 'Sign in and submit' }}</button>
+</div>
+<aside id="summary" class="card pad" aria-live="polite">{% include "_summary.html" %}</aside>
+</form></div>{% endblock %}

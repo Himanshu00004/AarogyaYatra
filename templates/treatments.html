@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% from "_macros.html" import treatment_card %}{% block title %}Treatments{% endblock %}
+{% block content %}<div class="wrap section"><h1>Treatments and procedures</h1>
+{% for dept, items in treatments|groupby('department') %}<h2 id="{{ dept }}">{{ dept }}</h2><div class="grid g4">{% for t in items %}{{ treatment_card(t) }}{% endfor %}</div>{% endfor %}</div>{% endblock %}

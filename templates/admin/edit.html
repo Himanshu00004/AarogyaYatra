@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Edit{% endblock %}
+{% block content %}<div class="wrap section narrow"><h1>{{ 'Edit' if row_id else 'Add' }}: {{ resource_labels[resource] }}</h1>{% include "admin/_nav.html" %}
+<form method="post" class="form card pad"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+{% for col, kind, req in fields %}<label>{{ col.replace('_',' ')|title }}{{ ' *' if req }}{% if kind=='list' %} <small>(separate with |)</small>{% endif %}
+{% set val = row.get(col) if row.get(col) is not none else '' %}
+{% if kind=='long' %}<textarea name="{{ col }}" rows="4">{{ val }}</textarea>
+{% elif kind=='bool' %}<input type="checkbox" name="{{ col }}" value="1" {{ 'checked' if val }}>
+{% elif kind is not string and kind[0]=='ref' %}<select name="{{ col }}"><option value="">Choose</option>{% for o in refs[col] %}<option value="{{ o.id }}" {{ 'selected' if val==o.id }}>{{ o.name }}</option>{% endfor %}</select>
+{% elif kind is not string %}<select name="{{ col }}">{% for o in kind[1] %}<option {{ 'selected' if val==o }}>{{ o }}</option>{% endfor %}</select>
+{% else %}<input name="{{ col }}" value="{{ val }}" {{ 'inputmode=numeric' if kind=='int' }}>{% endif %}</label>{% endfor %}
+<button class="btn accent">Save</button></form></div>{% endblock %}

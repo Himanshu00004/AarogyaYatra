@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AarogyaYatra{% endblock %} | Medical travel to India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="mark">+</span> Aarogya<b>Yatra</b></a>
+    <button class="burger" aria-label="Menu" aria-expanded="false">&#9776;</button>
+    <nav id="nav">
+      <a href="{{ url_for('treatments') }}">Treatments</a>
+      <a href="{{ url_for('hospitals') }}">Hospitals</a>
+      <a href="{{ url_for('doctors') }}">Doctors</a>
+      <a href="{{ url_for('planner') }}">Trip planner</a>
+      <a href="{{ url_for('assistance') }}">Patient help</a>
+      {% if g.user %}
+        <a href="{{ url_for('dashboard') }}">My dashboard</a>
+        {% if g.user.role == 'admin' %}<a href="{{ url_for('admin.index') }}">Admin</a>{% endif %}
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linklike">Sign out</button></form>
+      {% else %}<a href="{{ url_for('login') }}">Sign in</a>{% endif %}
+      <a class="btn accent" href="{{ url_for('plan_trip') }}">Build my package</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}<div class="wrap">{% for c,m in msgs %}<p class="flash {{ c }}">{{ m }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>
+  <div class="wrap grid g3">
+    <div><h3>AarogyaYatra</h3><p>An academic demonstration of a medical travel platform. It is not a medical provider or travel agent, and is not affiliated with any hospital or doctor listed.</p></div>
+    <div><h3>Explore</h3><p><a href="{{ url_for('treatments') }}">Treatments</a><br><a href="{{ url_for('compare') }}">Compare hospitals</a><br><a href="{{ url_for('assistance') }}">Visa and patient help</a></p></div>
+    <div><h3>Please note</h3><p>Prices are estimates in US dollars, not quotes. Nothing here is medical advice. In an emergency in India call <b>112</b>.</p></div>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% from "_macros.html" import hospital_card, treatment_card %}
+{% block title %}Treatment in India{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Medical travel to India</p>
+      <h1>World-class care, planned from your home to your recovery.</h1>
+      <p class="lead">Compare hospitals and doctors, see an itemised trip estimate, and send one request for treatment, travel and stay.</p>
+      <form class="searchbar" action="{{ url_for('search') }}">
+        <input name="q" placeholder="Treatment, hospital or doctor" aria-label="Search">
+        <select name="city" aria-label="City"><option value="">All cities</option>{% for c in cities %}<option value="{{ c.slug }}">{{ c.name }}</option>{% endfor %}</select>
+        <button class="btn accent">Search</button>
+      </form>
+      <p><a class="btn light" href="{{ url_for('plan_trip') }}">Build my medical trip</a> <a class="btn ghost" href="{{ url_for('planner') }}">Help me choose</a></p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 420 340" role="img" aria-label="Illustration of a journey to India">
+      <circle cx="220" cy="170" r="150" fill="#ffffff14"/><circle cx="220" cy="170" r="105" fill="#ffffff14"/>
+      <path d="M40 270C110 120 250 60 370 96" fill="none" stroke="#f2b36b" stroke-width="3" stroke-dasharray="8 9"/>
+      <path class="plane" d="M352 76l36 20-36 16 8-17z" fill="#fff"/>
+      <g fill="#fbf7f0"><path d="M150 268v-70q0-22 22-34V150q40-55 80 0v14q22 12 22 34v70z"/><rect x="108" y="190" width="14" height="78"/><rect x="302" y="190" width="14" height="78"/><circle cx="115" cy="184" r="11"/><circle cx="309" cy="184" r="11"/></g>
+      <path d="M192 268v-42q20-32 40 0v42z" fill="#0b4f54"/><rect x="80" y="268" width="270" height="12" rx="3" fill="#f2b36b"/>
+    </svg>
+  </div>
+</section>
+
+<section class="wrap section"><div class="head"><h2>Popular treatments</h2><a href="{{ url_for('treatments') }}">All treatments &rarr;</a></div>
+  <div class="grid g4">{% for t in treatments if t.slug in ['knee-replacement','heart-bypass','ivf','liver-transplant','spinal-fusion','cataract','dental-implant','radiation-therapy'] %}{{ treatment_card(t) }}{% endfor %}</div>
+</section>
+
+<section class="band"><div class="wrap section"><h2>Indicative cost comparison</h2>
+  <p class="muted">Average procedure prices in US dollars, from <a href="https://medicaltourism.com/compare-prices" rel="noopener">MedicalTourism.com</a>. The figures date from 2021 and exclude travel and stay; use them for scale only.</p>
+  <div class="controls"><label>Procedure <select id="cmp-proc">{% for t in treatments if t.us_cost %}<option data-costs='{{ [t.us_cost,t.sg_cost,t.th_cost,t.tr_cost]|tojson }}' data-in="{{ {'knee-replacement':6600,'hip-replacement':7200,'heart-bypass':7900,'angioplasty':5700,'valve-replacement':9500,'spinal-fusion':10300,'dental-implant':900,'cataract':1500,'ivf':2500,'rhinoplasty':2400,'lasik':1000,'sleeve-gastrectomy':7300}[t.slug] }}" {{ 'selected' if t.slug=='knee-replacement' }}>{{ 'LASIK (both eyes)' if t.slug=='lasik' else t.name }}</option>{% endfor %}</select></label></div>
+  <div id="bars" class="bars" aria-live="polite"></div>
+</div></section>
+
+<section class="wrap section"><div class="head"><h2>Featured hospitals</h2><a href="{{ url_for('hospitals') }}">All hospitals &rarr;</a></div>
+  <div class="grid g3">{% for h in featured %}{{ hospital_card(h) }}{% endfor %}</div>
+  <p class="small muted">*Listed in two third-party JCI directories when checked in December 2026. Confirm with the hospital or JCI before deciding.</p>
+</section>
+
+<section class="band"><div class="wrap section"><h2>Why patients consider India</h2>
+  <div class="grid g4">
+    <div><h3>Cost</h3><p>Published starting prices for many major operations are a fraction of US levels.</p></div>
+    <div><h3>Choice</h3><p>Large multi-speciality hospitals in many cities, several with international accreditation.</p></div>
+    <div><h3>Language</h3><p>English is widely used in medical care, and interpreters can be arranged.</p></div>
+    <div><h3>Visa</h3><p>India has a dedicated e-Medical visa, plus one for attendants. <a href="{{ url_for('assistance') }}#visa">What changed in December 2026</a></p></div>
+  </div></div></section>
+
+<section class="wrap section"><h2>How your journey works</h2>
+  <ol class="steps"><li><b>Share</b> your treatment and reports</li><li><b>Compare</b> hospitals, doctors and costs</li><li><b>Build</b> your itemised package</li><li><b>Travel</b> once you have an estimate and visa</li><li><b>Recover</b> and follow up from home</li></ol>
+</section>
+
+<section class="wrap section"><h2>Patient stories</h2>
+  {% if stories %}<div class="grid g3">{% for s in stories %}<blockquote class="card pad"><h3>{{ s.title }}</h3><p>{{ s.story }}</p><p class="muted">{{ s.country }}</p></blockquote>{% endfor %}</div>
+  {% else %}<p class="empty">No patient stories have been published yet. We only show stories from real patients who have given consent.</p>{% endif %}
+</section>
+
+<section class="cta"><div class="wrap"><h2>Travelling with family? Plan it together.</h2><p>Add attendants, long-stay rooms, meals and an interpreter to one estimate.</p><a class="btn accent" href="{{ url_for('plan_trip') }}">Start your package</a></div></section>
+{% endblock %}

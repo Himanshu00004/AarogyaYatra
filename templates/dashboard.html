@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}My dashboard{% endblock %}
+{% block content %}<div class="wrap section"><h1>Welcome, {{ g.user.name }}</h1>
+<h2>My inquiries and bookings</h2>
+{% if bookings %}<div class="scroll"><table><tr><th>Reference</th><th>Type</th><th>Treatment / hospital</th><th>Estimate</th><th>Status</th></tr>
+{% for b in bookings %}<tr><td><a href="{{ url_for('booking', booking_id=b.id) }}">{{ b.ref }}</a></td><td>{{ b.kind }}</td><td>{{ b.treatment or '-' }}<br><span class="small">{{ b.hospital or '' }}</span></td><td>{% if b.total_high %}{{ b.total_low|usd }} - {{ b.total_high|usd }}{% else %}-{% endif %}</td><td><span class="tag">{{ b.status }}</span></td></tr>{% endfor %}</table></div>
+{% else %}<p class="empty">No requests yet. <a href="{{ url_for('plan_trip') }}">Build a package</a>.</p>{% endif %}
+<div class="grid g2"><div><h2>Medical reports</h2>
+<form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="form card pad"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><label>PDF, JPG or PNG, up to 8 MB <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required></label><button class="btn">Upload</button></form>
+<ul class="files">{% for d in documents %}<li><a href="{{ url_for('document', doc_id=d.id) }}">{{ d.filename }}</a>
+<form method="post" action="{{ url_for('delete_document', doc_id=d.id) }}" data-confirm="Delete this report?"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linklike">Delete</button></form></li>{% endfor %}</ul></div>
+<div><h2>My profile</h2><form method="post" action="{{ url_for('profile') }}" class="form card pad"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<label>Name <input name="name" value="{{ g.user.name }}"></label><label>Country <input name="country" value="{{ g.user.country }}"></label><label>Phone <input name="phone" value="{{ g.user.phone }}"></label><label>Preferred language <input name="language" value="{{ g.user.language }}"></label><button class="btn">Save</button></form></div></div></div>{% endblock %}

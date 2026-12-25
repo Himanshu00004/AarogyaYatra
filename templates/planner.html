@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Trip planner{% endblock %}
+{% block content %}<div class="wrap section"><h1>Personalised medical travel planner</h1><p class="lead">Answer a few questions and get three options to start from.</p>
+<form class="card pad form cols">
+<label>Country of residence <select name="country" required><option value="">Choose</option>{% for o in flights %}<option value="{{ o.code }}" {{ 'selected' if a.country==o.code }}>{{ o.code }}</option>{% endfor %}</select></label>
+<label>Treatment <select name="treatment" required><option value="">Choose</option>{% for x in treatments %}<option value="{{ x.id }}" {{ 'selected' if a.treatment==x.id|string }}>{{ x.name }}</option>{% endfor %}</select></label>
+<label>Preferred city <select name="city"><option value="">No preference</option>{% for c in cities %}<option value="{{ c.slug }}" {{ 'selected' if a.city==c.slug }}>{{ c.name }}</option>{% endfor %}</select></label>
+<label>Budget in USD (optional) <input type="number" name="budget" min="0" value="{{ a.budget }}"></label>
+<label>Expected travel date <input type="date" name="travel_date" value="{{ a.travel_date }}"></label>
+<label>Accompanying people <input type="number" name="companions" min="0" max="4" value="{{ a.companions or 1 }}"></label>
+<label>Accommodation <select name="hotel">{% for k,v in [('standard','Standard'),('budget','Budget'),('premium','Premium'),('longstay','Long-stay apartment')] %}<option value="{{ k }}" {{ 'selected' if a.hotel==k }}>{{ v }}</option>{% endfor %}</select></label>
+<label class="wide">Additional requirements <textarea name="notes">{{ a.notes }}</textarea></label>
+<button class="btn accent">Show my options</button></form>
+{% if t %}<h2>Options for {{ t.name }}</h2>{% if not plans %}<p class="empty">No listed hospital in that city has a {{ t.department }} department. Try "No preference".</p>{% endif %}
+<div class="grid g3">{% for p in plans %}<article class="card pad hover"><h3>{{ p.name }}</h3><p class="price">{{ p.e.low|usd }} - {{ p.e.high|usd }}</p>
+{% if p.fit %}<span class="tag {{ 'ok' if p.fit=='Within budget' }}">{{ p.fit }}</span>{% endif %}
+<p><b>{{ p.e.hospital.name }}</b><br>{{ p.e.hospital.city }}</p><ul class="small">{% for x in p.e.lines[1:] %}<li>{{ x.label }}</li>{% endfor %}</ul>
+<a class="btn" href="{{ p.link }}">Customise this</a></article>{% endfor %}</div>
+<p class="small muted">The planner orders hospitals by accreditation listing, then price. It does not rank medical quality; ask your doctor which hospital suits your case.</p>{% endif %}
+</div>{% endblock %}

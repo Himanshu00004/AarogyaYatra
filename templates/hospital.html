@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import art, doctor_card %}{% block title %}{{ h.name }}{% endblock %}
+{% block content %}<div class="wrap section">
+<div class="profile"><div>{{ art(h) }}{% if not h.image_url %}<p class="small muted">Illustration, not a photograph of this hospital.</p>{% endif %}</div>
+<div><p class="eyebrow dark">{{ h.city }}</p><h1>{{ h.name }}</h1><p>{{ h.summary }}</p>
+<p><b>JCI:</b> {{ h.jci }} (<a href="https://www.jointcommission.org/en/about-us/recognizing-excellence/find-accredited-international-organizations" rel="noopener">check JCI</a>)<br><b>NABH:</b> {{ h.nabh }} (<a href="https://nabh.co" rel="noopener">check NABH</a>)</p>
+{% if h.website %}<p><a href="{{ h.website }}" rel="noopener">Official website</a></p>{% endif %}
+<p><a class="btn accent" href="{{ url_for('plan_trip', hospital=h.id, city=h.city_slug) }}">Plan a trip here</a></p></div></div>
+<div class="grid g3">
+<div><h2>Departments</h2>{% for d in h.departments|pipes %}<span class="tag">{{ d }}</span> {% endfor %}</div>
+<div><h2>Facilities</h2><ul>{% for f in h.facilities|pipes %}<li>{{ f }}</li>{% endfor %}</ul><p class="small muted">Typical of a hospital of this kind; not individually verified.</p></div>
+<div><h2>International patients</h2><p>{{ h.intl_services }}</p></div></div>
+<h2>Treatments and estimated costs</h2><div class="scroll"><table><tr><th>Treatment</th><th>Estimate (USD)</th><th>Basis</th></tr>
+{% for c in costs %}<tr><td><a href="{{ url_for('treatment', slug=c.t.slug) }}">{{ c.t.name }}</a></td><td>{{ c.low|usd }} - {{ c.high|usd }}</td><td class="small">{{ c.source }}</td></tr>{% endfor %}</table></div>
+<h2>Doctors</h2>{% if doctors %}<div class="grid g3">{% for d in doctors %}{{ doctor_card(d) }}{% endfor %}</div>{% else %}<p class="empty">No verified doctor profiles for this hospital yet.</p>{% endif %}
+<h2>Published clinical outcomes</h2>
+{% if outcomes %}<div class="scroll"><table><tr><th>Measure</th><th>Result</th><th>Period</th><th>Source</th></tr>{% for o in outcomes %}<tr><td>{{ o.metric }}</td><td>{{ o.result }}</td><td>{{ o.period }}</td><td><a href="{{ o.source_url }}" rel="noopener">Published report</a></td></tr>{% endfor %}</table></div>
+{% else %}<p class="empty">We have not verified any published outcome data for this hospital. Ask it for complication, infection and survival figures for your procedure, with the period and patient numbers.</p>{% endif %}
+<h2>Verified patient reviews</h2>
+{% for r in reviews %}<blockquote class="card pad"><p>{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</p><p>{{ r.body }}</p><p class="muted">{{ r.name.split()[0] }}, {{ r.country or 'international patient' }}</p></blockquote>
+{% else %}<p class="empty">No reviews yet. Only patients with a completed booking here can write one.</p>{% endfor %}
+{% if can_review %}<form method="post" action="{{ url_for('review', slug=h.slug) }}" class="card pad form"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><h3>Write a review</h3>
+<label>Rating <select name="rating">{% for n in [5,4,3,2,1] %}<option>{{ n }}</option>{% endfor %}</select></label><label>Your experience <textarea name="body" required></textarea></label><button class="btn">Submit</button></form>{% endif %}
+</div>{% endblock %}

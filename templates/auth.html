@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ 'Create account' if mode=='register' else 'Sign in' }}{% endblock %}
+{% block content %}<div class="wrap section tiny"><h1>{{ 'Create your account' if mode=='register' else 'Sign in' }}</h1>
+<form method="post" class="form card pad"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+{% if mode=='register' %}<label>Full name <input name="name" required autocomplete="name"></label><label>Country <input name="country" autocomplete="country-name"></label>{% endif %}
+<label>Email <input type="email" name="email" required autocomplete="email"></label>
+<label>Password <input type="password" name="password" required minlength="8" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label>
+<button class="btn accent">{{ 'Create account' if mode=='register' else 'Sign in' }}</button></form>
+<p>{% if mode=='register' %}Already registered? <a href="{{ url_for('login', next=request.args.next) }}">Sign in</a>{% else %}New here? <a href="{{ url_for('register', next=request.args.next) }}">Create an account</a>{% endif %}</p></div>{% endblock %}

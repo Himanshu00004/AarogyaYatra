@@ -1,0 +1,12 @@
+<h2>Your estimate</h2>
+{% if not e %}<p class="muted">Choose a treatment to see an itemised estimate.</p>
+{% else %}
+  {% for x in e.lines %}{% if loop.changed(x.group) %}<h4>{{ x.group }}</h4>{% endif %}
+    <div class="line"><span>{{ x.label }}{% if x.detail %}<small>{{ x.detail }}</small>{% endif %}</span>
+    <b>{% if x.low != x.high %}{{ x.low|usd }} - {{ x.high|usd }}{% elif x.low %}{{ x.low|usd }}{% else %}Free{% endif %}</b></div>
+  {% endfor %}
+  <div class="total"><span>Estimated total</span><b>{{ e.low|usd }} - {{ e.high|usd }}</b></div>
+  {% for w in e.warnings %}<p class="flash error">{{ w }}</p>{% endfor %}
+  {% if not e.hospital %}<p class="small">Select a hospital to submit your request.</p>{% endif %}
+  <p class="small muted">Not a quote. Excludes visa fees, extra hospital days, complications, donor costs and personal spending. Keep a contingency of at least 15%.</p>
+{% endif %}

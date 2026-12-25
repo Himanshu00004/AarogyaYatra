@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}{{ b.ref }}{% endblock %}
+{% block content %}<div class="wrap section"><p class="eyebrow dark">{{ b.kind }} request</p><h1>{{ b.ref }}</h1>
+{% if b.status=='Cancelled' %}<p class="flash error">This request is cancelled.</p>{% else %}<ol class="track">{% for s in stages %}<li class="{{ 'done' if stages.index(b.status) >= loop.index0 }}">{{ s }}</li>{% endfor %}</ol>{% endif %}
+<div class="grid g2"><div class="card pad"><h2>Details</h2><dl>
+{% if is_admin %}<dt>Patient</dt><dd>{{ b.patient }} ({{ b.email }}), {{ b.country }}</dd>{% endif %}
+<dt>Treatment</dt><dd>{{ b.treatment or '-' }}</dd><dt>Hospital</dt><dd>{{ b.hospital or '-' }}</dd><dt>Doctor</dt><dd>{{ b.doctor or 'To be recommended' }}</dd>
+<dt>Travel date</dt><dd>{{ b.travel_date or 'Not set' }}</dd><dt>Companions</dt><dd>{{ b.companions }}</dd>
+<dt>Coordinator</dt><dd>{{ b.coordinator or 'Not yet assigned' }}</dd><dt>Appointment</dt><dd>{{ b.appointment or 'Not yet scheduled' }}</dd><dt>Notes</dt><dd>{{ b.notes or '-' }}</dd></dl>
+<form method="post" class="form"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><label>Flight and arrival details <input name="flight_details" value="{{ b.flight_details }}" placeholder="Flight number, date, time"></label><button class="btn">Save travel details</button></form></div>
+<div class="card pad">{% if lines %}<h2>Package estimate</h2>{% for x in lines %}<div class="line"><span>{{ x.label }}<small>{{ x.detail }}</small></span><b>{{ x.low|usd }}{% if x.low!=x.high %} - {{ x.high|usd }}{% endif %}</b></div>{% endfor %}<div class="total"><span>Total</span><b>{{ b.total_low|usd }} - {{ b.total_high|usd }}</b></div><p class="small muted">Prices as at submission. Not a quote.</p>{% else %}<p class="muted">No package estimate for a consultation request.</p>{% endif %}</div></div>
+{% if is_admin %}<form method="post" class="form card pad cols"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><h2 class="wide">Coordinator controls</h2>
+<label>Status <select name="status">{% for s in stages + ['Cancelled'] %}<option {{ 'selected' if b.status==s }}>{{ s }}</option>{% endfor %}</select></label><label>Coordinator <input name="coordinator" value="{{ b.coordinator }}"></label><label>Appointment <input name="appointment" value="{{ b.appointment }}"></label><button class="btn">Update</button></form>
+<h2>Patient reports</h2><ul>{% for d in documents %}<li><a href="{{ url_for('document', doc_id=d.id) }}">{{ d.filename }}</a></li>{% else %}<li>None uploaded</li>{% endfor %}</ul>{% endif %}
+<h2>Messages</h2>{% for m in messages %}<div class="msg {{ m.sender|lower }}"><b>{{ m.sender }}</b> <span class="small muted">{{ m.created_at }} UTC</span><p>{{ m.body }}</p></div>{% else %}<p class="muted">No messages yet.</p>{% endfor %}
+<form method="post" class="form"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><label>New message <textarea name="body" required></textarea></label><button class="btn accent">Send</button></form></div>{% endblock %}

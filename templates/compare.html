@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Compare hospitals{% endblock %}
+{% block content %}<div class="wrap section"><h1>Compare hospitals</h1>
+<form class="controls">
+{% for i in range(3 if ids|length < 4 else 4) %}<label>Hospital {{ i+1 }} <select name="h"><option value="">Choose</option>{% for h in all_hospitals %}<option value="{{ h.id }}" {{ 'selected' if ids[i] is defined and ids[i]==h.id }}>{{ h.name }}, {{ h.city }}</option>{% endfor %}</select></label>{% endfor %}
+<label>Treatment <select name="treatment"><option value="">Any</option>{% for x in treatments %}<option value="{{ x.id }}" {{ 'selected' if t and t.id==x.id }}>{{ x.name }}</option>{% endfor %}</select></label>
+<button class="btn">Compare</button></form>
+{% if hospitals %}<div class="scroll"><table class="compare"><tr><th></th>{% for h in hospitals %}<th><a href="{{ url_for('hospital', slug=h.slug) }}">{{ h.name }}</a></th>{% endfor %}</tr>
+<tr><th>City</th>{% for h in hospitals %}<td>{{ h.city }}</td>{% endfor %}</tr>
+{% if t %}<tr><th>Estimated cost</th>{% for h in hospitals %}<td>{% if h.cost %}<b>{{ h.cost[0]|usd }} - {{ h.cost[1]|usd }}</b><br><span class="small">{{ h.cost[2] }}</span>{% else %}Department not listed{% endif %}</td>{% endfor %}</tr>{% endif %}
+<tr><th>JCI</th>{% for h in hospitals %}<td>{{ h.jci }}</td>{% endfor %}</tr>
+<tr><th>NABH</th>{% for h in hospitals %}<td>{{ h.nabh }}</td>{% endfor %}</tr>
+<tr><th>Specialisations</th>{% for h in hospitals %}<td>{{ h.departments|pipes|join(', ') }}</td>{% endfor %}</tr>
+<tr><th>Facilities (unverified)</th>{% for h in hospitals %}<td>{{ h.facilities|pipes|join(', ') }}</td>{% endfor %}</tr>
+<tr><th>Doctor experience</th>{% for h in hospitals %}<td>{% for d in h.doctors %}{{ d.name }}: {{ d.experience_years ~ '+ years' if d.experience_years else 'years not verified' }}<br>{% else %}No verified profile{% endfor %}</td>{% endfor %}</tr>
+<tr><th>Published outcomes</th>{% for h in hospitals %}<td>{% for o in h.outcomes %}{{ o.metric }}: {{ o.result }} ({{ o.period }}) <a href="{{ o.source_url }}">source</a><br>{% else %}None verified{% endfor %}</td>{% endfor %}</tr>
+</table></div><p class="small muted">Outcome figures from different hospitals may be measured differently and are not directly comparable.</p>
+{% else %}<p class="empty">Choose two or more hospitals above.</p>{% endif %}</div>{% endblock %}

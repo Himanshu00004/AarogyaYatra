@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_macros.html" import hospital_card, doctor_card %}{% block title %}{{ t.name }}{% endblock %}
+{% block content %}<div class="wrap section">
+<p class="eyebrow dark">{{ t.department }}</p><h1>{{ t.name }}</h1><p class="lead">{{ t.summary }}</p>
+<div class="grid g3">
+  <div class="card pad"><h3>Estimated cost</h3><p class="price">{{ t.cost_low|usd }} - {{ t.cost_high|usd }}</p><p class="small muted">{{ t.cost_source }}. <a href="{{ t.cost_url }}" rel="noopener">Source</a></p></div>
+  <div class="card pad"><h3>Duration</h3><p>Hospital: about {{ t.hospital_days }} day(s)<br>Stay in India: about {{ t.stay_days }} days</p><p class="small muted">Typical planning figures; your doctor decides.</p></div>
+  <div class="card pad"><h3>Recovery</h3><p>{{ t.recovery }}</p></div>
+</div>
+<p><a class="btn accent" href="{{ url_for('plan_trip', treatment=t.id) }}">Build a package for this</a></p>
+<div class="grid g2"><div><h2>When it may be required</h2><p>{{ t.when_needed }}</p></div>
+<div><h2>Treatment options</h2><ul>{% for o in t.options_text|pipes %}<li>{{ o }}</li>{% endfor %}</ul></div></div>
+<h2>Frequently asked questions</h2>{% for q,ans in faqs %}<details><summary>{{ q }}</summary><p>{{ ans }}</p></details>{% endfor %}
+<h2>Specialists</h2>{% if doctors %}<div class="grid g3">{% for d in doctors %}{{ doctor_card(d) }}{% endfor %}</div>{% else %}<p class="empty">No verified specialist profiles yet. <a href="{{ url_for('consult') }}">Ask a coordinator</a>.</p>{% endif %}
+<h2>Hospitals with a {{ t.department }} department</h2><div class="grid g3">{% for h in hospitals %}{{ hospital_card(h) }}{% endfor %}</div>
+</div>{% endblock %}

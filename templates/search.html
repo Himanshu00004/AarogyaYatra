@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "_macros.html" import hospital_card, doctor_card, treatment_card %}{% block title %}Search{% endblock %}
+{% block content %}<div class="wrap section"><h1>Results{% if q %} for “{{ q }}”{% endif %}</h1>
+<h2>Treatments ({{ treatments|length }})</h2><div class="grid g4">{% for t in treatments %}{{ treatment_card(t) }}{% endfor %}</div>
+<h2>Hospitals ({{ hospitals|length }})</h2><div class="grid g3">{% for h in hospitals %}{{ hospital_card(h) }}{% endfor %}</div>
+<h2>Doctors ({{ doctors|length }})</h2><div class="grid g3">{% for d in doctors %}{{ doctor_card(d) }}{% endfor %}</div></div>{% endblock %}

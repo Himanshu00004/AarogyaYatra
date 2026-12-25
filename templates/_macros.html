@@ -1,0 +1,39 @@
+{% macro art(h) %}
+{% if h.image_url %}<img class="art" src="{{ h.image_url }}" alt="{{ h.name }}" loading="lazy">{% else %}
+<svg class="art hue{{ h.id % 4 }}" viewBox="0 0 400 190" role="img" aria-label="Illustration of a hospital building" preserveAspectRatio="xMidYMid slice">
+  <rect class="sky" width="400" height="190"/><circle class="sun" cx="{{ 60 + (h.id*47) % 280 }}" cy="46" r="22"/>
+  <g class="bld"><rect x="70" y="80" width="90" height="100"/><rect x="155" y="48" width="100" height="132"/><rect x="250" y="96" width="84" height="84"/></g>
+  <g class="win">{% for x in (84,108,132,173,201,229,265,293) %}{% for y in (112,134,156) %}<rect x="{{x}}" y="{{y}}" width="13" height="11"/>{% endfor %}{% endfor %}</g>
+  <path class="cross" d="M199 62h12v11h11v12h-11v11h-12V85h-11V73h11z"/><rect class="ground" y="178" width="400" height="12"/>
+</svg>{% endif %}
+{% endmacro %}
+
+{% macro hospital_card(h) %}
+<article class="card hover">
+  {{ art(h) }}
+  <div class="pad">
+    <h3><a href="{{ url_for('hospital', slug=h.slug) }}">{{ h.name }}</a></h3>
+    <p class="muted">{{ h.area }}</p>
+    {% if h.jci.startswith('Listed in two') %}<span class="tag ok">JCI listed*</span>{% elif h.jci.startswith('Listed') %}<span class="tag">JCI: confirm</span>{% else %}<span class="tag">Accreditation not verified</span>{% endif %}
+    <p class="small">{{ (h.departments|pipes)[:4]|join(' · ') }}</p>
+    <label class="check"><input type="checkbox" class="cmp" value="{{ h.id }}"> Compare</label>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro doctor_card(d) %}
+<article class="card hover pad">
+  <div class="avatar" aria-hidden="true">{{ d.name.replace('Dr. ','')[0] }}</div>
+  <h3><a href="{{ url_for('doctor', slug=d.slug) }}">{{ d.name }}</a></h3>
+  <p class="muted">{{ d.title }}</p>
+  <p class="small">{{ d.hospital }}, {{ d.city }}</p>
+  <span class="tag">{{ d.department }}</span>
+</article>
+{% endmacro %}
+
+{% macro treatment_card(t) %}
+<a class="card hover pad treat" href="{{ url_for('treatment', slug=t.slug) }}">
+  <span class="tag">{{ t.department }}</span><h3>{{ t.name }}</h3>
+  <p class="price">from {{ t.cost_low|usd }}</p><p class="small muted">About {{ t.stay_days }} days in India</p>
+</a>
+{% endmacro %}

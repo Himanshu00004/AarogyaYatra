@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}{{ resource_labels[resource] }}{% endblock %}
+{% block content %}<div class="wrap section"><h1>{{ resource_labels[resource] }}</h1>{% include "admin/_nav.html" %}
+<p><a class="btn accent" href="{{ url_for('admin.edit', resource=resource) }}">Add new</a></p>
+<div class="scroll"><table>{% for r in rows %}<tr><td><a href="{{ url_for('admin.edit', resource=resource, row_id=r.id) }}">{{ r._label }}</a></td><td>{{ r.price if resource=='options' else (r.cost_low|usd if r.cost_low is defined else '') }}</td>
+<td><form method="post" action="{{ url_for('admin.delete', resource=resource, row_id=r.id) }}" data-confirm="Delete this record?"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linklike">Delete</button></form></td></tr>{% else %}<tr><td>Nothing here yet</td></tr>{% endfor %}</table></div></div>{% endblock %}

@@ -1,0 +1,1 @@
+<nav class="subnav"><a href="{{ url_for('admin.index') }}">Overview</a>{% for k,v in resource_labels.items() %}<a href="{{ url_for('admin.listing', resource=k) }}">{{ v }}</a>{% endfor %}</nav>

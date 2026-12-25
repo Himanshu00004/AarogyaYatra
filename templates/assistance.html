@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}International patient help{% endblock %}
+{% block content %}<div class="wrap section"><h1>International patient assistance</h1>
+<p class="flash info">Demonstration service: no staffed helpline is connected yet. A live launch must add real 24/7 phone and messaging contacts here.</p>
+<div class="grid g3">
+<div class="card pad"><h3>Your coordinator</h3><p>Each request can be assigned a coordinator who replies in a message thread and tracks your stages.</p></div>
+<div class="card pad"><h3>Medical documents</h3><p>Upload PDF or image reports privately from your <a href="{{ url_for('dashboard') }}">dashboard</a>.</p></div>
+<div class="card pad"><h3>Online consultation</h3><p><a href="{{ url_for('consult') }}">Send a consultation request</a> before you travel.</p></div>
+<div class="card pad"><h3>Languages</h3><p>This site is in English. Tell us your preferred language in your profile so an interpreter can be arranged.</p></div>
+<div class="card pad"><h3>Talking to hospitals</h3><p>Coordinators relay your questions and the hospital's written estimate. Always get the estimate on the hospital's letterhead.</p></div>
+<div class="card pad urgent"><h3>Emergency in India</h3><p>All emergencies: <b>112</b><br>Ambulance: <b>108</b> in many states<br>Also contact your embassy. Do not wait for a website reply.</p></div></div>
+<h2 id="visa">Medical visa guidance</h2>
+<ul>
+<li>India offers an e-Medical visa and an e-Medical Attendant visa. In December 2026 the government reported that validity rose from 60 days to one year, with multiple entries instead of three (<a href="https://www.businesstoday.in/nri/story/india-extends-e-medical-visa-validity-to-one-year-allows-multiple-entries-for-foreign-patients-575043-2026-12-22" rel="noopener">Business Today, 22 Dec 2026</a>). The report gave no effective date or per-visit stay limit, so check the official portal.</li>
+<li>Apply only at the official portal, <a href="https://indianvisaonline.gov.in/evisa/" rel="noopener">indianvisaonline.gov.in</a>. Eligibility depends on nationality.</li>
+<li>Usually needed: passport valid at least six months, photograph, and an invitation letter from the Indian hospital. Attendants also need proof of relationship.</li>
+<li><b>Bangladesh:</b> apply through the Indian Visa Application Centre (IVAC). Slots were reported as limited in December 2026.</li>
+<li><b>Nepal:</b> Nepali citizens generally do not need an Indian visa; carry accepted identity documents.</li>
+<li>Transplant and IVF patients face extra legal eligibility and approval rules. Confirm before booking travel.</li></ul>
+<h2>Before you fly</h2><ul><li>Bring original reports, scans and a medicine list.</li><li>Ask whether your insurance covers treatment abroad and medical evacuation.</li><li>Book flexible tickets and ask your surgeon when you can safely fly home.</li></ul></div>{% endblock %}

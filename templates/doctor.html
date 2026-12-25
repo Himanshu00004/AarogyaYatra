@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}{{ d.name }}{% endblock %}
+{% block content %}<div class="wrap section narrow"><p class="eyebrow dark">{{ d.department }}</p><h1>{{ d.name }}</h1><p class="lead">{{ d.title }}</p>
+<dl><dt>Hospital</dt><dd><a href="{{ url_for('hospital', slug=d.hospital_slug) }}">{{ d.hospital }}</a>, {{ d.city }}</dd>
+<dt>Qualifications</dt><dd>{{ d.qualifications or 'Not verified' }}</dd>
+<dt>Experience</dt><dd>{{ d.experience_note or 'Not verified' }}</dd>
+<dt>Areas of expertise</dt><dd>{{ d.expertise|pipes|join(', ') }}</dd>
+<dt>Languages</dt><dd>{{ d.languages or 'Not verified - ask when you request a consultation' }}</dd>
+<dt>Source</dt><dd><a href="{{ d.source_url }}" rel="noopener">Public profile</a> (affiliations change; we confirm before booking)</dd></dl>
+<a class="btn accent" href="{{ url_for('consult', doctor=d.id) }}">Request a consultation</a></div>{% endblock %}

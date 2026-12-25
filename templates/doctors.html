@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import doctor_card %}{% block title %}Doctors{% endblock %}
+{% block content %}<div class="wrap section"><h1>Find a doctor</h1>
+<form class="controls">
+<label>Name, expertise or qualification <input name="q" value="{{ request.args.q }}"></label>
+<label>Specialisation <select name="department"><option value="">All</option>{% for d in departments %}<option {{ 'selected' if request.args.department==d }}>{{ d }}</option>{% endfor %}</select></label>
+<label>City <select name="city"><option value="">All</option>{% for c in cities %}<option value="{{ c.slug }}" {{ 'selected' if request.args.city==c.slug }}>{{ c.name }}</option>{% endfor %}</select></label>
+<label>Minimum years <input type="number" name="experience" min="0" max="60" value="{{ request.args.experience }}"></label>
+<label>Language <input name="language" value="{{ request.args.language }}"></label>
+<button class="btn">Filter</button></form>
+<p class="small muted">Profiles come from public sources, linked on each profile. Listing does not imply affiliation with this site. Unconfirmed details are left blank, so the years and language filters exclude doctors without that information.</p>
+<div class="grid g3">{% for d in doctors %}{{ doctor_card(d) }}{% else %}<p class="empty">No doctors match.</p>{% endfor %}</div></div>{% endblock %}

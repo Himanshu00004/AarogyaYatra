@@ -2,6 +2,7 @@ import json, os, secrets, uuid
 from datetime import date, datetime, timezone
 from functools import wraps
 from pathlib import Path
+from tempfile import gettempdir
 
 import click
 from dotenv import load_dotenv
@@ -33,7 +34,7 @@ def _secret_key(instance):
 
 
 def create_app(config=None):
-    instance_path = str(Path("/tmp/medyatra")) if os.getenv("VERCEL") else None
+    instance_path = str(Path(gettempdir()) / "medyatra") if os.getenv("VERCEL") else None
     app = Flask(__name__, instance_path=instance_path)
     Path(app.instance_path).mkdir(exist_ok=True)
     app.config.update(SQLITE_PATH=str(Path(app.instance_path) / "medyatra.db"), DATABASE_URL=os.getenv("DATABASE_URL", ""),
